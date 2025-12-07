@@ -957,3 +957,17 @@ class Adam(Optimizer):
 ## DataLoader
 DataLoader 用于批量加载数据集，支持 shuffle、并行加载等功能。
 这里实现了一个简单的Dataset 和对应的 DataLoader，具体代码参考[data_basic.py](https://github.com/fangpin/dl-framework/blob/master/python/needle/data/data_basic.py)。以及常见的[数据转化方法](https://github.com/fangpin/dl-framework/blob/master/python/needle/data/data_transforms.py)
+
+
+# 总结
+
+通过本文的介绍，我们从零构建了一个完整的轻量级深度学习框架 Needle，它包含了深度学习框架的所有核心功能：
+
+1. **自动微分系统**：基于计算图实现了自动微分功能，支持动态构建计算图和反向传播。
+2. **张量运算系统**：实现了丰富的张量操作，包括元素级运算、矩阵运算、归约运算和变形运算等。
+3. **多后端支持**：提供了 NumPy 后端用于快速原型开发和 CPU 计算，以及自定义 NDArray 后端用于更高性能的 CPU 和 CUDA 加速。
+4. **神经网络模块**：实现了线性层、卷积层等基础组件，以及 ReLU、Sigmoid 等激活函数，支持构建复杂的神经网络模型。
+5. **优化算法**：实现了 SGD、Momentum、RMSprop 和 Adam 等常用优化算法，支持权重衰减和学习率调度等功能。
+6. **数据加载系统**：提供了 Dataset 接口和 DataLoader，支持批量加载数据和数据预处理。
+
+如果你对深度学习框架的实现感兴趣，可以访问项目的 GitHub 仓库获取完整代码：[https://github.com/fangpin/dl-framework](https://github.com/fangpin/dl-framework)。如有任何疑问欢迎与我交流，你也可以[参考](https://dlsyscourse.org/)获取更多理论知识。
