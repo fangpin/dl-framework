@@ -1,0 +1,5 @@
+apps/__pycache__
+python/needle/backend_ndarray/__pycache__
+python/needle/data/__pycache__
+python/needle/data/datasets/__pycache__
+python/needle/ops/__pycache__
