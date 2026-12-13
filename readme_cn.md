@@ -1,6 +1,8 @@
 
 # 引言
 
+[在线阅读文档](https://fangpin.github.io/dl-framework/) · [English README](readme.md) · [文档构建与更新](docs/README.md)
+
 你有没有好奇过，当你在 PyTorch 或 TensorFlow 中调用 `.backward()` 计算梯度时，框架到底在背后做了什么？
 
 我们每天都在使用这些成熟的深度学习工具，但很少有人真正去探索它们的底层实现——自动微分的魔法、计算图的构建、张量运算的优化……这些隐藏在API背后的核心原理，才是深度学习的真正基石。

@@ -3,3 +3,10 @@ python/needle/backend_ndarray/__pycache__
 python/needle/data/__pycache__
 python/needle/data/datasets/__pycache__
 python/needle/ops/__pycache__
+
+# Documentation environment, local exports and generated HTML
+.venv-docs/
+.cache/lark/
+docs/_build/
+doc_scripts/__pycache__/
+tests/docs/__pycache__/

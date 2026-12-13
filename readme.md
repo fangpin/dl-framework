@@ -1,5 +1,7 @@
 # Introduction
 
+[Read the documentation (中文)](https://fangpin.github.io/dl-framework/) · [中文 README](readme_cn.md) · [Build and update the docs](docs/README.md)
+
 Have you ever wondered what really happens behind the scenes when you call `.backward()` to compute gradients in PyTorch or TensorFlow?
 
 We use these mature deep learning tools every day, but few of us truly explore their underlying implementations—the magic of automatic differentiation, the construction of computational graphs, the optimization of tensor operations... These core principles hidden behind the APIs are the true foundations of deep learning.
