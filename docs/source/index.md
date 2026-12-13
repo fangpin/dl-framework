@@ -1,6 +1,6 @@
 # 从零构建深度学习框架
 
-> **[GitHub 源码](https://github.com/fangpin/dl-framework) · [飞书原文](<https://bytedance.larkoffice.com/wiki/PzAYwzN6Oi2vpEkAmuoclGFfnrf>)**
+> **[GitHub 源码](https://github.com/fangpin/dl-framework)**
 
 
 > 本文涉及代码可参考：[Github（fangpin/dl-framework）](https://github.com/fangpin/dl-framework)

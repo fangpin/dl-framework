@@ -14,6 +14,7 @@ sync_doc = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(sync_doc)
 PNG = b"\x89PNG\r\n\x1a\n" + b"test image"
 URL = "https://bytedance.larkoffice.com/file/ExampleToken"
+DOC_URL = "https://example.invalid/private-source"
 SVG = (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
        b'<defs><clipPath id="clip"><rect width="10" height="10"/></clipPath></defs>'
        b'<g clip-path="url(#clip)"><text x="1" y="5">Needle</text></g></svg>')
@@ -114,7 +115,8 @@ Second chapter.
         index = (self.source / "index.md").read_text()
         self.assertTrue(index.startswith("# Needle & 自动微分\n"))
         self.assertIn(sync_doc.GITHUB, index)
-        self.assertIn(sync_doc.DEFAULT_DOC, index)
+        self.assertNotIn(DOC_URL, index)
+        self.assertNotIn("飞书原文", index)
         self.assertIn("chapters/01-tensor", index)
         self.assertIn("前言。", index)
         self.assertFalse((self.source / "chapters/old.md").exists())
@@ -197,9 +199,9 @@ Second chapter.
             "reference_map": {"comments": {"c1": {"data": "PRIVATE COMMENT"}},
                               "image": {"r1": {"token": "private-reference"}}}}}}
         with patch.object(sync_doc, "run_lark_cli", return_value=payload) as cli:
-            sync_doc.sync(root=self.root)
+            sync_doc.sync(doc=DOC_URL, root=self.root)
         cli.assert_called_once_with([
-            "docs", "+fetch", "--doc", sync_doc.DEFAULT_DOC, "--doc-format", "markdown",
+            "docs", "+fetch", "--doc", DOC_URL, "--doc-format", "markdown",
             "--as", "user", "--format", "json",
         ], cwd=self.root)
         cached = self.root / ".cache/lark/fetch.json"
@@ -515,7 +517,7 @@ Second chapter.
                 link.parent.mkdir(parents=True, exist_ok=True)
                 link.symlink_to(outside, target_is_directory=True)
                 with self.assertRaises(sync_doc.SyncError):
-                    sync_doc.sync(root=root)
+                    sync_doc.sync(doc=DOC_URL, root=root)
                 self.assertEqual(list(outside.iterdir()), [])
         # Also reject links inside a managed directory, not only its root.
         outside = self.write("outside.txt", "do not touch")
@@ -528,7 +530,7 @@ Second chapter.
         self.write(".cache/lark/.gitignore", "*\n!fetch.json\n")
         before = self.snapshot()
         with self.assertRaisesRegex(sync_doc.SyncError, "keep responses private"):
-            sync_doc.sync(root=self.root)
+            sync_doc.sync(doc=DOC_URL, root=self.root)
         self.assertEqual(self.snapshot(), before)
         self.assertFalse((self.root / ".cache/lark/fetch.json").exists())
 
@@ -554,13 +556,29 @@ Second chapter.
             self.import_text("# One\nnew body")
         self.assertEqual(self.snapshot(), before)
 
+    def test_source_url_is_never_added_to_generated_pages(self):
+        self.import_text("# One\nPublic text.\n", doc=DOC_URL)
+        public = b"".join(self.snapshot().values())
+        self.assertNotIn(DOC_URL.encode(), public)
+        self.assertNotIn("飞书原文".encode(), public)
+
+    def test_missing_source_fails_before_cli_or_publication(self):
+        before = self.snapshot()
+        with self.assertRaisesRegex(sync_doc.SyncError, "pass --doc URL or --from-file PATH"):
+            sync_doc.sync(root=self.root)
+        self.assertEqual(self.snapshot(), before)
+        self.assertFalse((self.root / ".cache").exists())
+        with patch("sys.stderr", new_callable=io.StringIO) as output:
+            self.assertEqual(sync_doc.main([]), 1)
+        self.assertIn("no default document URL is stored", output.getvalue())
+
     def test_main_defaults_options_and_safe_failure_status(self):
         with patch.object(sync_doc, "sync", return_value=2) as sync, patch("sys.stdout", new_callable=io.StringIO):
             self.assertEqual(sync_doc.main([]), 0)
-            sync.assert_called_once_with(sync_doc.DEFAULT_DOC, None, None)
+            sync.assert_called_once_with(None, None, None)
         with patch.object(sync_doc, "sync", return_value=1) as sync, patch("sys.stdout", new_callable=io.StringIO):
-            sync_doc.main(["--doc", sync_doc.DEFAULT_DOC, "--from-file", "input.md", "--title", "Book"])
-            sync.assert_called_once_with(sync_doc.DEFAULT_DOC, Path("input.md"), "Book")
+            sync_doc.main(["--doc", DOC_URL, "--from-file", "input.md", "--title", "Book"])
+            sync.assert_called_once_with(DOC_URL, Path("input.md"), "Book")
         with patch.object(sync_doc, "sync", side_effect=sync_doc.SyncError("authorization required")), patch("sys.stderr", new_callable=io.StringIO) as output:
             self.assertEqual(sync_doc.main([]), 1)
             self.assertIn("authorization required", output.getvalue())

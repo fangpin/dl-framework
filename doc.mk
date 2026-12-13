@@ -4,7 +4,8 @@ DOCS_VENV ?= .venv-docs
 DOCS_PY := $(DOCS_VENV)/bin/python
 PYTHON ?= python3
 DOCS_PORT ?= 8000
-DOC ?= https://bytedance.larkoffice.com/wiki/PzAYwzN6Oi2vpEkAmuoclGFfnrf
+# Pass the source URL explicitly; do not store it in the repository.
+DOC ?=
 
 .PHONY: docs-install docs-sync docs-html docs docs-test docs-serve
 
@@ -14,7 +15,7 @@ docs-install:
 	$(DOCS_PY) -m pip install -r requirements-docs.txt
 
 docs-sync:
-	$(DOCS_PY) doc_scripts/sync_lark_doc.py $(if $(FROM),--from-file "$(FROM)",--doc "$(DOC)")
+	$(DOCS_PY) doc_scripts/sync_lark_doc.py $(if $(FROM),--from-file "$(FROM)",$(if $(DOC),--doc "$(DOC)"))
 
 docs-test:
 	$(DOCS_PY) -m unittest discover -s tests/docs -v

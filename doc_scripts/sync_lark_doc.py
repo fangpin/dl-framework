@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Import a Lark document into Sphinx/MyST without rewriting technical prose.
 
-Usage: python doc_scripts/sync_lark_doc.py [--doc URL] [--title TITLE]
+Usage: python doc_scripts/sync_lark_doc.py --doc URL [--title TITLE]
        python doc_scripts/sync_lark_doc.py --from-file export.md
 
 --from-file skips ONLY the document fetch; all assets still require user OAuth.
@@ -37,7 +37,6 @@ from mdit_py_plugins.amsmath import amsmath_plugin
 from mdit_py_plugins.dollarmath import dollarmath_plugin
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DOC = "https://bytedance.larkoffice.com/wiki/PzAYwzN6Oi2vpEkAmuoclGFfnrf"
 DEFAULT_TITLE = "Needle 深度学习框架"
 GITHUB = "https://github.com/fangpin/dl-framework"
 MANAGED = ("index.md", "chapters", "assets/images")
@@ -380,7 +379,7 @@ def split_chapters(text: str):
     return "".join(lines[:headings[0][0][0] if headings else len(lines)]), chapters
 
 
-def build_source(markdown: str, title: str | None, doc: str, stage: Path) -> int:
+def build_source(markdown: str, title: str | None, stage: Path) -> int:
     match = re.match(r"\A\s*<title>(.*?)</title>[ \t]*\n?", markdown, re.DOTALL)
     title = title or (html.unescape(match[1]).strip() if match else "") or DEFAULT_TITLE
     if "\n" in title or "\r" in title:
@@ -413,7 +412,7 @@ def build_source(markdown: str, title: str | None, doc: str, stage: Path) -> int
     chapter_dir.mkdir()
     for slug, content in chapters:
         (chapter_dir / f"{slug}.md").write_text(complete_page(content), encoding="utf-8")
-    links = f"> **[GitHub 源码]({GITHUB}) · [飞书原文](<{doc}>)**\n"
+    links = f"> **[GitHub 源码]({GITHUB})**\n"
     toc = "```{toctree}\n:maxdepth: 2\n:caption: 目录\n\n" + "\n".join("chapters/" + slug for slug, _ in chapters) + "\n```\n"
     index = complete_page(f"# {title}\n\n{links}\n{preface}\n{toc}")
     (stage / "source/index.md").write_text(index, encoding="utf-8")
@@ -489,16 +488,18 @@ def publish(root: Path, stage: Path) -> None:
         raise  # Keep private backups if rollback itself fails; don't swallow the error.
 
 
-def sync(doc=DEFAULT_DOC, from_file=None, title=None, root=ROOT) -> int:
+def sync(doc=None, from_file=None, title=None, root=ROOT) -> int:
     root = Path(root).resolve()
-    if any(c in doc for c in "\r\n<>") or urlsplit(doc).scheme not in {"http", "https"}:
+    if not from_file and not doc:
+        raise SyncError("pass --doc URL or --from-file PATH; no default document URL is stored")
+    if doc is not None and (any(c in doc for c in "\r\n<>") or urlsplit(doc).scheme not in {"http", "https"}):
         raise SyncError("--doc must be a document URL")
     for relative in MANAGED:
         managed_target(root, relative)
     cache = cache_directory(root)
     markdown = Path(from_file).read_text(encoding="utf-8") if from_file else fetch_lark_markdown(doc, root, cache)
     stage = Path(tempfile.mkdtemp(prefix="sync-", dir=cache))
-    count = build_source(markdown, title, doc, stage)
+    count = build_source(markdown, title, stage)
     publish(root, stage)
     checked = checked_path(cache, stage.name)
     check_tree(checked)
@@ -508,7 +509,7 @@ def sync(doc=DEFAULT_DOC, from_file=None, title=None, root=ROOT) -> int:
 
 def main(argv=None) -> int:
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--doc", default=DEFAULT_DOC, help="source document URL")
+    cli.add_argument("--doc", help="source document URL, required unless --from-file is given")
     cli.add_argument("--from-file", type=Path, help="local Markdown; media still needs user OAuth")
     cli.add_argument("--title", help="override <title>; default: Needle 深度学习框架")
     args = cli.parse_args(argv)

@@ -30,8 +30,9 @@ class DocsBuildTests(unittest.TestCase):
                 '<callout emoji="📌">\n**提示**：保留公式 $x^2$。\n</callout>\n',
                 encoding="utf-8",
             )
+            private_source = "https://example.invalid/private-source"
             commands = [
-                [sys.executable, "-B", "doc_scripts/sync_lark_doc.py", "--from-file", str(input_file)],
+                [sys.executable, "-B", "doc_scripts/sync_lark_doc.py", "--doc", private_source, "--from-file", str(input_file)],
                 [sys.executable, "-B", "-m", "sphinx", "-b", "html", "-n", "-W", "--keep-going", "docs/source", "docs/_build/html"],
                 [sys.executable, "-B", "doc_scripts/check_docs.py", "docs/_build/html"],
             ]
@@ -56,6 +57,10 @@ class DocsBuildTests(unittest.TestCase):
             self.assertNotIn("<callout", second)
             self.assertTrue((build / "searchindex.js").is_file())
             self.assertTrue((build / "_static/css/theme.css").is_file())
+            for page in build.rglob("*.html"):
+                html = page.read_text(encoding="utf-8")
+                self.assertNotIn(private_source, html)
+                self.assertNotIn("飞书原文", html)
 
 
 if __name__ == "__main__":

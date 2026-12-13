@@ -2,7 +2,7 @@
 
 在线阅读：<https://fangpin.github.io/dl-framework/>。
 
-文档内容来自[飞书原文](https://bytedance.larkoffice.com/wiki/PzAYwzN6Oi2vpEkAmuoclGFfnrf)。本站沿用 [llm-infer-book](https://github.com/fangpin/llm-infer-book) 的 Sphinx + MyST + Read the Docs 主题，将 Markdown 按一级标题拆成章节。正文和图片保存在仓库中，GitHub Actions 构建时不访问飞书。
+本站沿用 [llm-infer-book](https://github.com/fangpin/llm-infer-book) 的 Sphinx + MyST + Read the Docs 主题，将 Markdown 按一级标题拆成章节。正文和图片保存在仓库中，GitHub Actions 构建时不访问飞书。
 
 ## 本地构建
 
@@ -22,12 +22,12 @@ make -f doc.mk docs-serve
 
 ## 更新飞书内容
 
-同步需要安装并授权 `lark-cli`。只构建现有文档时，不需要安装它。
+同步需要安装并授权 `lark-cli`。只构建现有文档时，不需要安装它。仓库不保存默认文档地址；同步时通过 `DOC` 显式传入，生成的页面不添加来源链接。
 
 ```bash
 npm install -g @larksuite/cli
 lark-cli auth login --scope "docx:document:readonly wiki:wiki:readonly board:whiteboard:node:read"
-make -f doc.mk docs-sync
+make -f doc.mk docs-sync DOC="<文档 URL>"
 make -f doc.mk docs
 ```
 
